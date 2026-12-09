@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz: Prozentrechnung</title>
+<style>
+  /* ===== THEME: hier Farben und Schrift an die Website anpassen ===== */
+  :root {
+    --accent: #d93a3c;        /* Rot der Website-Buttons (Buttons, Fortschritt) */
+    --accent-dark: #b82830;   /* dunkleres Rot der Website-Überschriften (Hover, Text) */
+    --accent-soft: #fbebeb;   /* heller Rotton als Hintergrund */
+    --text: #202124;
+    --muted: #5f6368;
+    --bg: #ffffff;            /* Seitenhintergrund */
+    --card: #ffffff;
+    --border: #dadce0;
+    --ok: #188038;  --ok-bg: #e6f4ea;
+    --bad: #8e1b22; --bad-bg: #f6dcdd;
+    --font: Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  /* ================================================================= */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.55; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 12px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .progress { display: flex; justify-content: space-between; color: var(--muted); font-size: .9rem; margin-bottom: 8px; }
+  .bar { height: 6px; background: var(--accent-soft); border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .qtext { font-weight: 500; font-size: 1rem; margin: 0 0 10px; line-height: 1.45; }
+  .opts { display: grid; gap: 7px; }
+  .opt {
+    display: flex; gap: 12px; align-items: center; text-align: left; width: 100%;
+    font: inherit; color: inherit; background: var(--card);
+    border: 2px solid var(--border); border-radius: 8px; padding: 7px 12px; cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .opt:focus-visible, .btn:focus-visible, .level:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .opt .letter {
+    flex: none; width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 700; font-size: .85rem;
+    background: var(--accent-soft); color: var(--accent-dark);
+  }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--ok); background: var(--ok-bg); }
+  .opt.correct .letter { background: var(--ok); color: #fff; }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+  .opt.wrong .letter { background: var(--bad); color: #fff; }
+  .feedback { margin-top: 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); }
+  .feedback.ok { border-color: var(--ok); }
+  .feedback.bad { border-color: var(--bad); }
+  .feedback strong.ok { color: var(--ok); }
+  .feedback strong.bad { color: var(--bad); }
+  .feedback p { margin: 3px 0; font-size: .88rem; line-height: 1.45; }
+  .btn {
+    font: inherit; font-weight: 500; background: var(--accent); color: #fff;
+    border: 0; border-radius: 6px; padding: 9px 22px; cursor: pointer; margin-top: 10px;
+  }
+  .btn:hover { background: var(--accent-dark); }
+  .btn.ghost { background: #fff; color: var(--accent-dark); border: 2px solid var(--accent); padding: 7px 20px; }
+  .btn.ghost:hover { background: var(--accent-soft); }
+  .btns { display: flex; flex-wrap: wrap; gap: 0 10px; }
+  .hidden { display: none; }
+  h2 { font-weight: 500; margin: 0 0 4px; font-size: 1.4rem; }
+  .sub { color: var(--muted); margin: 0 0 12px; }
+  .score { font-size: 2.4rem; font-weight: 500; color: var(--accent-dark); margin: 0 0 8px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .92rem; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 500; }
+  .tag { font-weight: 700; }
+  .tag.ok { color: var(--ok); } .tag.bad { color: var(--bad); }
+  .tip { color: var(--muted); font-size: .92rem; margin-top: 14px; }
+  /* Kategorieauswahl */
+  .levels { display: grid; gap: 10px; }
+  .level {
+    display: flex; gap: 14px; align-items: center; text-align: left; width: 100%;
+    font: inherit; color: inherit; background: var(--card);
+    border: 2px solid var(--border); border-radius: 8px; padding: 12px 14px; cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .level:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .level .dots { flex: none; width: 60px; text-align: center; color: var(--accent); font-size: 1.5rem; line-height: 1; letter-spacing: 1px; }
+  .level .dots i { font-style: normal; color: var(--border); }
+  .level .lv-name { display: block; font-weight: 700; font-size: 1.05rem; color: var(--accent-dark); }
+  .level .lv-desc { display: block; font-size: .9rem; color: var(--muted); line-height: 1.4; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="start">
+    <h2>Quiz: Prozentrechnung</h2>
+    <p class="sub" id="startSub"></p>
+    <div class="levels" id="levels"></div>
+  </div>
+
+  <div class="card hidden" id="quiz">
+    <div class="progress"><span id="qnum"></span><span id="scoreLive"></span></div>
+    <div class="bar"><div id="barFill"></div></div>
+    <p class="qtext" id="qtext"></p>
+    <div class="opts" id="opts"></div>
+    <div class="feedback hidden" id="feedback" aria-live="polite"></div>
+    <button class="btn hidden" id="nextBtn" type="button">Weiter</button>
+  </div>
+
+  <div class="card hidden" id="result">
+    <div class="score" id="finalScore"></div>
+    <p id="finalText"></p>
+    <table>
+      <thead><tr><th>Nr.</th><th>Angabe</th><th>Lösung</th><th></th></tr></thead>
+      <tbody id="review"></tbody>
+    </table>
+    <p class="tip" id="tip"></p>
+    <div class="btns">
+      <button class="btn" id="restartBtn" type="button">Neues Quiz starten</button>
+      <button class="btn ghost" id="levelBtn" type="button">Andere Kategorie wählen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var LETTERS = ["A", "B", "C", "D"];
+  var ROUND_SIZE = 5;    /* Fragen pro Durchgang */
+
+  var LEVELS = [
+    { id: "basis", name: "Basiskenntnisse", dots: 1,
+      desc: "Prozentsatz bestimmen, Auf- und Abschläge berechnen, Änderungsfaktoren aufstellen" },
+    { id: "profi", name: "Prozentprofi", dots: 2,
+      desc: "Grundwert aus dem Rest oder Zuschlag berechnen, Mehrwertsteuer, mehrere Änderungen hintereinander, knifflige Änderungsfaktoren" }
+  ];
+
+  /* ===== Fragenpool. Pro Durchgang werden ROUND_SIZE davon zufällig gezogen. =====
+     opts: Antwortmöglichkeiten, ok: Index der richtigen Antwort (die Reihenfolge wird beim Anzeigen gemischt),
+     review: [Angabe, Lösung] für die Übersicht am Ende, why: Erklärung nach der Antwort. */
+  /*DATA-START*/
+  var POOL = {};
+
+  POOL.basis = [
+  {
+    "text": "Die Schülerzahl einer Schule stieg von 600 auf 636 Schüler. Kreuzen Sie die korrekte prozentuelle Zunahme der Schülerzahl an.",
+    "opts": [
+      "36 %",
+      "3 %",
+      "6 %",
+      "9 %"
+    ],
+    "ok": 2,
+    "review": [
+      "600 → 636 Schüler",
+      "Zunahme um 6 %"
+    ],
+    "why": "Die Zunahme beträgt 636 − 600 = 36 Schüler. Der Prozentsatz ist Änderung ÷ Ausgangswert: 36 ÷ 600 = 0,06 = 6 %. Die 36 sind die Zunahme in Schülern, nicht in Prozent."
+  },
+  {
+    "text": "Der Mietpreis eines Zimmers wird von 156 € auf 195 € erhöht. Kreuzen Sie an, um wie viel Prozent die Miete erhöht wurde.",
+    "opts": [
+      "39 %",
+      "25 %",
+      "15 %",
+      "30 %"
+    ],
+    "ok": 1,
+    "review": [
+      "156 € → 195 €",
+      "Erhöhung um 25 %"
+    ],
+    "why": "Die Erhöhung beträgt 195 − 156 = 39 €. Bezogen auf die alte Miete: 39 ÷ 156 = 0,25 = 25 %. Die 39 sind die Erhöhung in Euro, nicht in Prozent."
+  },
+  {
+    "text": "Bei einem Kleid kann man auf dem Preisschild lesen: „Statt 125 € nur 95 €!“ Kreuzen Sie an, um wie viel Prozent das Kleid verbilligt wurde.",
+    "opts": [
+      "30 %",
+      "76 %",
+      "24 %",
+      "95 %"
+    ],
+    "ok": 2,
+    "review": [
+      "125 € → 95 €",
+      "Verbilligung um 24 %"
+    ],
+    "why": "Die Ersparnis beträgt 125 − 95 = 30 €. Bezogen auf den alten Preis: 30 ÷ 125 = 0,24 = 24 %. Die 30 sind die Ersparnis in Euro; 76 % ist der Anteil, der noch bezahlt wird (95 ÷ 125)."
+  },
+  {
+    "text": "Ein Betrag wird halbiert. Kreuzen Sie an, um wie viel Prozent sich der Grundwert vermindert hat.",
+    "opts": [
+      "50 %",
+      "2 %",
+      "0,5 %",
+      "5 %"
+    ],
+    "ok": 0,
+    "review": [
+      "Betrag wird halbiert",
+      "Abnahme um 50 %"
+    ],
+    "why": "Die Hälfte eines Betrags sind 50 %. Beim Halbieren fällt diese Hälfte weg, der Grundwert vermindert sich also um 50 %. Die Zahl 0,5 ist der zugehörige Änderungsfaktor, nicht der Prozentsatz."
+  },
+  {
+    "text": "Ein Betrag wird verdoppelt. Kreuzen Sie an, auf wie viel Prozent sich der Grundwert erhöht hat.",
+    "opts": [
+      "100 %",
+      "2 %",
+      "0,5 %",
+      "200 %"
+    ],
+    "ok": 3,
+    "review": [
+      "Betrag wird verdoppelt",
+      "auf 200 %"
+    ],
+    "why": "Der Grundwert entspricht 100 %. Das Doppelte davon sind 200 %. Gefragt ist, auf wie viel Prozent er sich erhöht hat. Die Erhöhung um 100 % wäre eine andere Frage."
+  },
+  {
+    "text": "Ein Paket wiegt 17,5 kg, davon entfallen 2,1 kg auf die Verpackung. Kreuzen Sie an, wie viel Prozent der Gesamtmasse die Verpackung ausmacht.",
+    "opts": [
+      "21 %",
+      "17,5 %",
+      "12 %",
+      "88 %"
+    ],
+    "ok": 2,
+    "review": [
+      "2,1 kg von 17,5 kg",
+      "12 %"
+    ],
+    "why": "Die Gesamtmasse ist der Grundwert (17,5 kg), die Verpackung der Prozentwert (2,1 kg). Prozentsatz = Prozentwert ÷ Grundwert = 2,1 ÷ 17,5 = 0,12 = 12 %."
+  },
+  {
+    "text": "Eine Autoreparatur kostet netto 620 €. Dazu kommen noch 20 % Mehrwertsteuer. Kreuzen Sie den Betrag, den der Kunde für die Reparatur bezahlen muss, an.",
+    "opts": [
+      "124 €",
+      "744 €",
+      "640 €",
+      "740 €"
+    ],
+    "ok": 1,
+    "review": [
+      "620 € netto + 20 % Mehrwertsteuer",
+      "744 €"
+    ],
+    "why": "20 % von 620 € sind 0,2 · 620 = 124 €. Der Kunde zahlt 620 + 124 = 744 €. Schneller mit dem Änderungsfaktor: 620 · 1,2 = 744 €. Die 124 € sind nur die Mehrwertsteuer."
+  },
+  {
+    "text": "Der Preis einer Jeans wird auf ein Viertel reduziert. Kreuzen Sie an, um wie viel Prozent der Preis reduziert wurde.",
+    "opts": [
+      "25 %",
+      "4 %",
+      "40 %",
+      "75 %"
+    ],
+    "ok": 3,
+    "review": [
+      "Preis wird auf ein Viertel reduziert",
+      "um 75 % reduziert"
+    ],
+    "why": "Ein Viertel sind 25 % des alten Preises. Diese 25 % bleiben übrig, reduziert wurde also um 100 % − 25 % = 75 %."
+  },
+  {
+    "text": "Der Preis wird um 6 % reduziert. Wie lautet der passende Änderungsfaktor für diese Reduktion?",
+    "opts": [
+      "0,94",
+      "1,06",
+      "0,06",
+      "0,6"
+    ],
+    "ok": 0,
+    "review": [
+      "Reduktion um 6 %",
+      "Faktor 0,94"
+    ],
+    "why": "Bei einer Abnahme um p % bleiben 100 % − p % übrig. Hier: 100 % − 6 % = 94 % = 0,94. Der Preis beträgt danach nur noch 94 % des alten Preises."
+  },
+  {
+    "text": "Der Aktienkurs sinkt um 3,9 %. Wie lautet der passende Änderungsfaktor für diese Abnahme?",
+    "opts": [
+      "0,961",
+      "1,039",
+      "0,039",
+      "0,61"
+    ],
+    "ok": 0,
+    "review": [
+      "Abnahme um 3,9 %",
+      "Faktor 0,961"
+    ],
+    "why": "Sinkt der Kurs um 3,9 %, bleiben 100 % − 3,9 % = 96,1 % übrig. Als Dezimalzahl: 0,961. Der Faktor 1,039 würde eine Zunahme um 3,9 % beschreiben."
+  },
+  {
+    "text": "Die Anzahl der Infizierten steigt um 17,4 %. Wie lautet der passende Änderungsfaktor für diese Zunahme?",
+    "opts": [
+      "1,174",
+      "1,74",
+      "0,826",
+      "1,0174"
+    ],
+    "ok": 0,
+    "review": [
+      "Zunahme um 17,4 %",
+      "Faktor 1,174"
+    ],
+    "why": "Bei einer Zunahme um p % hat man 100 % + p %. Hier: 100 % + 17,4 % = 117,4 % = 1,174. Mit diesem Faktor multipliziert man den alten Wert."
+  },
+  {
+    "text": "Der Wert des Kapitals steigt um 5,8 %. Wie lautet der passende Änderungsfaktor für diese Zunahme?",
+    "opts": [
+      "1,058",
+      "1,58",
+      "0,942",
+      "1,0058"
+    ],
+    "ok": 0,
+    "review": [
+      "Zunahme um 5,8 %",
+      "Faktor 1,058"
+    ],
+    "why": "100 % + 5,8 % = 105,8 % = 1,058. Der Faktor 1,58 würde einer Zunahme um 58 % entsprechen."
+  },
+  {
+    "text": "Die Zuschauerzahl nimmt um 27 % ab. Wie lautet der passende Änderungsfaktor für diese Abnahme?",
+    "opts": [
+      "0,73",
+      "1,27",
+      "0,27",
+      "0,027"
+    ],
+    "ok": 0,
+    "review": [
+      "Abnahme um 27 %",
+      "Faktor 0,73"
+    ],
+    "why": "Bei einer Abnahme um 27 % bleiben 100 % − 27 % = 73 % übrig, das ist der Faktor 0,73. Der Faktor 0,27 wäre der Anteil, der verloren geht."
+  },
+  {
+    "text": "Der Energieverbrauch sinkt um 12,8 %. Wie lautet der passende Änderungsfaktor für diese Abnahme?",
+    "opts": [
+      "0,872",
+      "1,128",
+      "0,128",
+      "0,972"
+    ],
+    "ok": 0,
+    "review": [
+      "Abnahme um 12,8 %",
+      "Faktor 0,872"
+    ],
+    "why": "100 % − 12,8 % = 87,2 % = 0,872. Der Verbrauch beträgt danach noch 87,2 % des alten Werts."
+  },
+  {
+    "text": "Die Internetgeschwindigkeit halbiert sich. Wie lautet der passende Änderungsfaktor für diese Abnahme?",
+    "opts": [
+      "0,5",
+      "2",
+      "0,05",
+      "1,5"
+    ],
+    "ok": 0,
+    "review": [
+      "Geschwindigkeit halbiert sich",
+      "Faktor 0,5"
+    ],
+    "why": "Beim Halbieren bleibt die Hälfte übrig, das sind 50 % = 0,5. Der Faktor 2 würde die Geschwindigkeit verdoppeln."
+  },
+  {
+    "text": "Die Arbeitslosenzahl steigt um 4 %. Wie lautet der passende Änderungsfaktor für diese Zunahme?",
+    "opts": [
+      "1,04",
+      "1,4",
+      "0,96",
+      "1,004"
+    ],
+    "ok": 0,
+    "review": [
+      "Zunahme um 4 %",
+      "Faktor 1,04"
+    ],
+    "why": "100 % + 4 % = 104 % = 1,04. Der Faktor 1,4 würde einer Zunahme um 40 % entsprechen, 1,004 einer Zunahme um 0,4 %."
+  }
+];
+
+  POOL.profi = [
+  {
+    "text": "Beim Kauf eines Kühlschranks wurde eine Anzahlung von 315 € geleistet. 65 % des Kaufpreises müssen noch bezahlt werden. Kreuzen Sie den korrekten Kaufpreis des Kühlschranks an.",
+    "opts": [
+      "110,25 €",
+      "204,75 €",
+      "900,00 €",
+      "380,00 €"
+    ],
+    "ok": 2,
+    "review": [
+      "Anzahlung 315 €, 65 % noch offen",
+      "Kaufpreis 900 €"
+    ],
+    "why": "Wenn 65 % noch offen sind, entspricht die Anzahlung 100 % − 65 % = 35 % des Kaufpreises. 35 % sind 315 €, also ist der Kaufpreis (Grundwert) 315 ÷ 0,35 = 900 €. Probe: 65 % von 900 € sind 585 €, und 585 + 315 = 900."
+  },
+  {
+    "text": "Die Miete einer Wohnung wurde um 7,5 % erhöht. Seit dieser Erhöhung sind um 71,25 € mehr zu bezahlen. Kreuzen Sie die Höhe der neuen Miete an.",
+    "opts": [
+      "71,25 €",
+      "971,25 €",
+      "1021,25 €",
+      "950,00 €"
+    ],
+    "ok": 2,
+    "review": [
+      "+7,5 % entsprechen 71,25 €",
+      "neue Miete 1021,25 €"
+    ],
+    "why": "Die 71,25 € sind 7,5 % der alten Miete: 71,25 ÷ 0,075 = 950 €. Die neue Miete ist 950 + 71,25 = 1021,25 € (oder 950 · 1,075). Die 950 € sind nur die alte Miete."
+  },
+  {
+    "text": "In einer Klasse sind 8 Mädchen. 60 % der Schüler in dieser Klasse sind Buben. Kreuzen Sie an, wie viele Buben diese Klasse besuchen.",
+    "opts": [
+      "5",
+      "20",
+      "12",
+      "16"
+    ],
+    "ok": 2,
+    "review": [
+      "8 Mädchen, 60 % Buben",
+      "12 Buben"
+    ],
+    "why": "Wenn 60 % Buben sind, sind 100 % − 60 % = 40 % Mädchen. 40 % sind 8 Mädchen, also gibt es 8 ÷ 0,4 = 20 Schüler. Buben: 20 − 8 = 12. Probe: 60 % von 20 = 12. Die 20 sind die Schülerzahl, nicht die Bubenzahl."
+  },
+  {
+    "text": "In einem Betrieb arbeiten 56 Frauen. Die übrigen 72 % der Angestellten sind männlich. Kreuzen Sie an, wie viele Menschen in dem Betrieb angestellt sind.",
+    "opts": [
+      "4032",
+      "128",
+      "200",
+      "156"
+    ],
+    "ok": 2,
+    "review": [
+      "56 Frauen, 72 % männlich",
+      "200 Angestellte"
+    ],
+    "why": "Wenn 72 % männlich sind, sind die 56 Frauen 100 % − 72 % = 28 % aller Angestellten. Gesamtzahl (Grundwert): 56 ÷ 0,28 = 200. Probe: 72 % von 200 = 144 Männer, und 144 + 56 = 200."
+  },
+  {
+    "text": "In einem Betrieb gehen durch Rationalisierungsmaßnahmen 180 Arbeitsplätze verloren, das sind 24 % aller Arbeitsplätze. Kreuzen Sie an, wie viele Arbeitsplätze erhalten bleiben.",
+    "opts": [
+      "750",
+      "570",
+      "137",
+      "600"
+    ],
+    "ok": 1,
+    "review": [
+      "180 Arbeitsplätze = 24 %",
+      "570 bleiben erhalten"
+    ],
+    "why": "Die 180 verlorenen Arbeitsplätze sind 24 % der ursprünglichen Zahl: 180 ÷ 0,24 = 750. Erhalten bleiben 750 − 180 = 570 (das sind 76 %). Die 750 sind die Zahl vor dem Abbau."
+  },
+  {
+    "text": "Bei der Tombola eines Dorffestes bringen 36 % aller Lose Gewinne, 10 % einen Trostpreis und der Rest sind Nieten. Es gibt 270 Gewinne. Kreuzen Sie an, wie viele Nieten es in der Tombola gibt.",
+    "opts": [
+      "46",
+      "405",
+      "27",
+      "75"
+    ],
+    "ok": 1,
+    "review": [
+      "270 Gewinne = 36 % der Lose",
+      "405 Nieten"
+    ],
+    "why": "Die 270 Gewinne sind 36 % aller Lose: 270 ÷ 0,36 = 750 Lose. Nieten sind 100 % − 36 % − 10 % = 54 % der Lose: 0,54 · 750 = 405. Probe: 270 Gewinne + 75 Trostpreise + 405 Nieten = 750."
+  },
+  {
+    "text": "Der Listenpreis eines Autos beträgt 23.925 €. Der Kunde erhält einen Preisnachlass und bezahlt 21.054 € für das Auto. Kreuzen Sie an, um wie viel Prozent der Kaufpreis unter dem Listenpreis liegt.",
+    "opts": [
+      "88 %",
+      "12 %",
+      "10 %",
+      "78 %"
+    ],
+    "ok": 1,
+    "review": [
+      "23.925 € → 21.054 €",
+      "12 % unter dem Listenpreis"
+    ],
+    "why": "Der Nachlass ist 23.925 − 21.054 = 2.871 €. Bezogen auf den Listenpreis: 2.871 ÷ 23.925 = 0,12 = 12 %. Die 88 % sind der Anteil, den der Kunde bezahlt (21.054 ÷ 23.925), nicht der Nachlass."
+  },
+  {
+    "text": "Für eine Kettensäge zahlt ein Hobbygärtner nach Abzug von 3 % Rabatt 184,30 €. Kreuzen Sie den ursprünglichen Verkaufspreis der Kettensäge an.",
+    "opts": [
+      "189,83 €",
+      "190,00 €",
+      "187,30 €",
+      "200,00 €"
+    ],
+    "ok": 1,
+    "review": [
+      "184,30 € nach 3 % Rabatt",
+      "190,00 €"
+    ],
+    "why": "Nach 3 % Rabatt zahlt er 97 % des ursprünglichen Preises. Also gilt: 184,30 ÷ 0,97 = 190 €. Probe: 190 · 0,97 = 184,30 €. Die 189,83 € entstehen, wenn man 3 % auf den reduzierten Preis aufschlägt (184,30 · 1,03). Das ist falsch, weil sich die 3 % auf den ursprünglichen Preis beziehen."
+  },
+  {
+    "text": "Ein Mantel kostet inklusive Mehrwertsteuer 210 Euro. Kreuzen Sie den Preis des Mantels ohne Mehrwertsteuer (= Nettopreis) an.",
+    "opts": [
+      "168 €",
+      "175 €",
+      "183 €",
+      "190 €"
+    ],
+    "ok": 1,
+    "review": [
+      "210 € brutto, 20 % Mehrwertsteuer",
+      "175 € netto"
+    ],
+    "why": "Der Bruttopreis enthält 20 % Mehrwertsteuer (in Österreich) und entspricht daher 120 % des Nettopreises. Netto = 210 ÷ 1,2 = 175 €. Probe: 175 · 1,2 = 210 €. Die 168 € entstehen, wenn man 20 % von 210 € abzieht (210 · 0,8). Die 20 % beziehen sich aber auf den Nettopreis, nicht auf den Bruttopreis."
+  },
+  {
+    "text": "Der Preis eines Smartphones wird zunächst um 7 % und anschließend um 3 % reduziert. Kreuzen Sie an, um wie viel Prozent der Preis insgesamt reduziert wurde.",
+    "opts": [
+      "10,00 %",
+      "9,79 %",
+      "4,00 %",
+      "7,36 %"
+    ],
+    "ok": 1,
+    "review": [
+      "−7 %, dann −3 %",
+      "insgesamt −9,79 %"
+    ],
+    "why": "Die Änderungsfaktoren werden multipliziert: 0,93 · 0,97 = 0,9021. Der Endpreis beträgt 90,21 % des Anfangspreises, wurde also um 100 % − 90,21 % = 9,79 % reduziert. Die Prozentsätze darf man nicht addieren (das wären 10 %), weil sich die 3 % auf den bereits reduzierten Preis beziehen."
+  },
+  {
+    "text": "Der Preis eines Computers wird zunächst um 5 % erhöht und anschließend um 10 % reduziert. Kreuzen Sie an, um wie viel Prozent der Preis insgesamt reduziert wurde.",
+    "opts": [
+      "5,0 %",
+      "5,5 %",
+      "5,9 %",
+      "15,0 %"
+    ],
+    "ok": 1,
+    "review": [
+      "+5 %, dann −10 %",
+      "insgesamt −5,5 %"
+    ],
+    "why": "Die Änderungsfaktoren werden multipliziert: 1,05 · 0,9 = 0,945. Der Endpreis beträgt 94,5 % des Anfangspreises, wurde also um 100 % − 94,5 % = 5,5 % reduziert. Die einfache Differenz 10 % − 5 % = 5 % ist falsch, weil sich die 10 % auf den bereits erhöhten Preis beziehen."
+  },
+  {
+    "text": "Ein Bügeleisen kostet nach Abzug von 3 % Skonto und 5 % Rabatt 79 €. Kreuzen Sie den ursprünglichen Preis des Bügeleisens an.",
+    "opts": [
+      "85,73 €",
+      "72,80 €",
+      "87,00 €",
+      "85,44 €"
+    ],
+    "ok": 0,
+    "review": [
+      "79 € nach 3 % Skonto und 5 % Rabatt",
+      "85,73 €"
+    ],
+    "why": "Skonto und Rabatt wirken nacheinander: 0,97 · 0,95 = 0,9215. Die 79 € sind also 92,15 % des ursprünglichen Preises: 79 ÷ 0,9215 ≈ 85,73 €. Probe: 85,73 · 0,9215 ≈ 79,00 €. Man darf die Abzüge nicht zu 8 % zusammenzählen, denn damit erhält man 79 ÷ 0,92 ≈ 85,87 €."
+  },
+  {
+    "text": "Die Einwohnerzahl steigt um 0,85 %. Wie lautet der passende Änderungsfaktor für diese Zunahme?",
+    "opts": [
+      "1,0085",
+      "1,085",
+      "1,85",
+      "0,0085"
+    ],
+    "ok": 0,
+    "review": [
+      "Zunahme um 0,85 %",
+      "Faktor 1,0085"
+    ],
+    "why": "100 % + 0,85 % = 100,85 % = 1,0085. Vorsicht beim Komma: 0,85 % sind 0,0085, nicht 0,085. Der Faktor 1,085 würde eine Zunahme um 8,5 % beschreiben."
+  },
+  {
+    "text": "Die Fahrgastzahl sinkt um 95 %. Wie lautet der passende Änderungsfaktor für diese Abnahme?",
+    "opts": [
+      "0,05",
+      "0,95",
+      "1,95",
+      "0,005"
+    ],
+    "ok": 0,
+    "review": [
+      "Abnahme um 95 %",
+      "Faktor 0,05"
+    ],
+    "why": "Sinkt die Zahl um 95 %, bleiben nur 100 % − 95 % = 5 % übrig, das ist der Faktor 0,05. Der Faktor 0,95 würde eine Abnahme um nur 5 % beschreiben."
+  }
+];
+  /*DATA-END*/
+
+  var TIP_HEAD = "Merkregeln:";
+  var TIP_TEXT = " Prozentsatz = Änderung ÷ Ausgangswert. Änderungsfaktor: Zunahme um p % → 1 + p ÷ 100, Abnahme um p % → 1 − p ÷ 100. Grundwert = Prozentwert ÷ Prozentsatz. Wirken Änderungen nacheinander, multipliziert man die Faktoren (die Prozentsätze nicht addieren). Bei 20 % Mehrwertsteuer gilt: Brutto = Netto · 1,2.";
+
+  /* geschütztes Leerzeichen zwischen Zahl und Einheit, damit sie nicht getrennt werden */
+  function nb(s) { return s.replace(/ (%|€|kg)/g, "\u00a0$1"); }
+
+  /* ===== Zufällige Auswahl: pro Durchgang ROUND_SIZE Fragen, Antworten gemischt ===== */
+  var QUESTIONS = [];      /* die Fragen des aktuellen Durchgangs */
+  var lastIds = {};        /* pro Kategorie: Fragen des vorigen Durchgangs (werden nach Möglichkeit nicht wiederholt) */
+  var level = null;
+
+  function shuffle(arr) {
+    var a = arr.slice(), i, j, t;
+    for (i = a.length - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1));
+      t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* Kopie der Frage mit vertauschten Antworten */
+  function prepare(q) {
+    var order = shuffle([0, 1, 2, 3]);
+    var c = {}, key;
+    for (key in q) c[key] = q[key];
+    c.opts = order.map(function (o) { return q.opts[o]; });
+    c.ok = order.indexOf(q.ok);
+    return c;
+  }
+
+  function startRound() {
+    var pool = POOL[level.id], ids = [], i;
+    for (i = 0; i < pool.length; i++) ids.push(i);
+    var prev = lastIds[level.id] || [];
+    var fresh = ids.filter(function (id) { return prev.indexOf(id) < 0; });
+    var pick = shuffle(fresh).slice(0, ROUND_SIZE);
+    if (pick.length < ROUND_SIZE) pick = pick.concat(shuffle(prev)).slice(0, ROUND_SIZE);
+    lastIds[level.id] = pick;
+    QUESTIONS = shuffle(pick).map(function (id) { return prepare(pool[id]); });
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var current = 0, score = 0, answers = [], answered = false;
+
+  function showQuestion() {
+    var q = QUESTIONS[current];
+    answered = false;
+    $("qnum").textContent = level.name + " · Frage " + (current + 1) + " von " + QUESTIONS.length;
+    $("scoreLive").textContent = "Punkte: " + score;
+    $("barFill").style.width = (current / QUESTIONS.length * 100) + "%";
+    $("qtext").textContent = nb(q.text);
+    $("feedback").className = "feedback hidden";
+    $("nextBtn").className = "btn hidden";
+    var box = $("opts");
+    box.replaceChildren();
+    q.opts.forEach(function (o, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt";
+      var l = document.createElement("span");
+      l.className = "letter"; l.textContent = LETTERS[i];
+      var t = document.createElement("span");
+      t.textContent = nb(o);
+      b.appendChild(l);
+      b.appendChild(t);
+      b.addEventListener("click", function () { choose(i); });
+      box.appendChild(b);
+    });
+  }
+
+  function choose(i) {
+    if (answered) return;
+    answered = true;
+    var q = QUESTIONS[current];
+    var right = (i === q.ok);
+    if (right) score++;
+    answers.push({ chosen: i, right: right });
+    var btns = $("opts").children;
+    for (var k = 0; k < btns.length; k++) {
+      btns[k].disabled = true;
+      if (k === q.ok) btns[k].classList.add("correct");
+      else if (k === i) btns[k].classList.add("wrong");
+    }
+    $("scoreLive").textContent = "Punkte: " + score;
+    var fb = $("feedback");
+    fb.className = "feedback " + (right ? "ok" : "bad");
+    fb.replaceChildren();
+    var h = document.createElement("strong");
+    h.className = right ? "ok" : "bad";
+    h.textContent = right ? "Richtig!" : nb("Leider falsch. Richtig ist " + LETTERS[q.ok] + ") " + q.opts[q.ok] + ".");
+    var p2 = document.createElement("p");
+    p2.textContent = nb(q.why);
+    fb.appendChild(h);
+    fb.appendChild(p2);
+    var nb2 = $("nextBtn");
+    nb2.textContent = (current === QUESTIONS.length - 1) ? "Ergebnis anzeigen" : "Weiter";
+    nb2.className = "btn";
+    nb2.focus({ preventScroll: true });
+  }
+
+  function showResult() {
+    $("quiz").classList.add("hidden");
+    $("result").classList.remove("hidden");
+    $("finalScore").textContent = score + " / " + QUESTIONS.length;
+    var n = QUESTIONS.length;
+    var msg = score === n ? "Perfekt, alle Fragen richtig!"
+      : score >= n * 0.7 ? "Sehr gut! Schau dir die falschen Fragen unten noch einmal an."
+      : score >= n * 0.4 ? "Ein guter Anfang. Die Merkregeln unten helfen beim nächsten Versuch."
+      : "Noch Luft nach oben. Lies die Merkregeln und probiere es noch einmal.";
+    var idx = LEVELS.indexOf(level);
+    if (score >= n * 0.8 && idx < LEVELS.length - 1) msg += " Probiere als Nächstes die Kategorie „" + LEVELS[idx + 1].name + "“.";
+    else if (score < n * 0.4 && idx > 0) msg += " Mit der Kategorie „" + LEVELS[idx - 1].name + "“ kannst du die Grundlagen üben.";
+    $("finalText").textContent = level.name + ": " + msg;
+    var tb = $("review");
+    tb.replaceChildren();
+    QUESTIONS.forEach(function (q, i) {
+      var tr = document.createElement("tr");
+      var td0 = document.createElement("td"); td0.textContent = String(i + 1); tr.appendChild(td0);
+      var td1 = document.createElement("td"); td1.textContent = nb(q.review[0]); tr.appendChild(td1);
+      var td2 = document.createElement("td"); td2.textContent = nb(q.review[1]); tr.appendChild(td2);
+      var td3 = document.createElement("td");
+      var s = document.createElement("span");
+      s.className = "tag " + (answers[i].right ? "ok" : "bad");
+      s.textContent = answers[i].right ? "✓" : "✗";
+      td3.appendChild(s); tr.appendChild(td3);
+      tb.appendChild(tr);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function beginQuiz(lv) {
+    level = lv;
+    current = 0; score = 0; answers = [];
+    startRound();
+    $("start").classList.add("hidden");
+    $("result").classList.add("hidden");
+    $("quiz").classList.remove("hidden");
+    showQuestion();
+    window.scrollTo(0, 0);
+  }
+
+  $("nextBtn").addEventListener("click", function () {
+    current++;
+    if (current >= QUESTIONS.length) showResult(); else showQuestion();
+  });
+  $("restartBtn").addEventListener("click", function () { beginQuiz(level); });
+  $("levelBtn").addEventListener("click", function () {
+    $("result").classList.add("hidden");
+    $("start").classList.remove("hidden");
+    window.scrollTo(0, 0);
+  });
+
+  $("startSub").textContent = "Wähle eine Kategorie. Bei jedem Durchgang bekommst du " + ROUND_SIZE + " zufällige Fragen.";
+
+  /* Kategorie-Schaltflächen */
+  LEVELS.forEach(function (lv) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "level";
+    var d = document.createElement("span");
+    d.className = "dots";
+    d.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < LEVELS.length; i++) {
+      var dot = document.createElement(i < lv.dots ? "span" : "i");
+      dot.textContent = "●";
+      d.appendChild(dot);
+    }
+    var body = document.createElement("span");
+    var nm = document.createElement("span"); nm.className = "lv-name"; nm.textContent = lv.name;
+    var ds = document.createElement("span"); ds.className = "lv-desc"; ds.textContent = lv.desc;
+    body.appendChild(nm); body.appendChild(ds);
+    b.appendChild(d); b.appendChild(body);
+    b.addEventListener("click", function () { beginQuiz(lv); });
+    $("levels").appendChild(b);
+  });
+
+  /* Merkregeln */
+  (function () {
+    var tipEl = $("tip");
+    var b = document.createElement("strong");
+    b.textContent = TIP_HEAD;
+    var rest = document.createElement("span");
+    rest.textContent = nb(TIP_TEXT);
+    tipEl.appendChild(b); tipEl.appendChild(rest);
+  })();
+})();
+</script>
+</body>
+</html>
