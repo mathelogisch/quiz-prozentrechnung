@@ -125,9 +125,9 @@
 
   var LEVELS = [
     { id: "basis", name: "Basiskenntnisse", dots: 1,
-      desc: "Prozentsatz bestimmen, Auf- und Abschläge berechnen, Änderungsfaktoren aufstellen" },
+      desc: "Prozentsatz und Prozentwert berechnen, Preise mit Auf- und Abschlag, Änderungsfaktoren" },
     { id: "profi", name: "Prozentprofi", dots: 2,
-      desc: "Grundwert aus dem Rest oder Zuschlag berechnen, Mehrwertsteuer, mehrere Änderungen hintereinander, knifflige Änderungsfaktoren" }
+      desc: "Ausgangswert zurückrechnen, mehrere Änderungen hintereinander, Mehrwertsteuer, Zinseszins und knifflige Textaufgaben" }
   ];
 
   /* ===== Fragenpool. Pro Durchgang werden ROUND_SIZE davon zufällig gezogen. =====
@@ -376,6 +376,336 @@
       "Faktor 1,04"
     ],
     "why": "100 % + 4 % = 104 % = 1,04. Der Faktor 1,4 würde einer Zunahme um 40 % entsprechen, 1,004 einer Zunahme um 0,4 %."
+  },
+  {
+    "text": "Ein Handy kostete 400 €, jetzt kostet es 340 €. Kreuzen Sie an, um wie viel Prozent das Handy billiger geworden ist.",
+    "opts": [
+      "60 %",
+      "15 %",
+      "85 %",
+      "18 %"
+    ],
+    "ok": 1,
+    "review": [
+      "400 € → 340 €",
+      "Verbilligung um 15 %"
+    ],
+    "why": "Die Ersparnis beträgt 400 − 340 = 60 €. Bezogen auf den alten Preis: 60 ÷ 400 = 0,15 = 15 %. Die 85 % sind der Anteil, der noch bezahlt wird (340 ÷ 400)."
+  },
+  {
+    "text": "Berechnen Sie 15 % von 240 €.",
+    "opts": [
+      "16 €",
+      "225 €",
+      "36 €",
+      "360 €"
+    ],
+    "ok": 2,
+    "review": [
+      "15 % von 240 €",
+      "36 €"
+    ],
+    "why": "15 % = 0,15. Prozentwert = Grundwert · Prozentsatz = 240 · 0,15 = 36 €. Die 225 € wären 240 € − 15 € und somit falsch."
+  },
+  {
+    "text": "Ein Fahrrad kostet netto 350 €. Dazu kommen 20 % Mehrwertsteuer. Kreuzen Sie den Bruttopreis (= Preis inklusive Mehrwertsteuer) an.",
+    "opts": [
+      "70 €",
+      "280 €",
+      "370 €",
+      "420 €"
+    ],
+    "ok": 3,
+    "review": [
+      "350 € netto, 20 % Mehrwertsteuer",
+      "420 € brutto"
+    ],
+    "why": "20 % von 350 € sind 0,2 · 350 = 70 €. Der Bruttopreis beträgt 350 + 70 = 420 €, oder gleich mit dem Faktor 350 · 1,2 = 420 €. Die 70 € sind nur die Mehrwertsteuer."
+  },
+  {
+    "text": "Die Verkaufszahlen nehmen um 45 % ab. Wie lautet der passende Änderungsfaktor für diese Abnahme?",
+    "opts": [
+      "1,45",
+      "0,45",
+      "0,55",
+      "0,045"
+    ],
+    "ok": 2,
+    "review": [
+      "Abnahme um 45 %",
+      "Faktor 0,55"
+    ],
+    "why": "Bei einer Abnahme um 45 % bleiben 100 % − 45 % = 55 % übrig, das ist der Faktor 0,55. Der Faktor 0,45 wäre der Anteil, der verloren geht."
+  },
+  {
+    "text": "Ein Wert wird mit dem Faktor 1,15 multipliziert. Kreuzen Sie an, um wie viel Prozent sich der Wert dadurch verändert (Zunahme).",
+    "opts": [
+      "0,15 %",
+      "1,15 %",
+      "15 %",
+      "115 %"
+    ],
+    "ok": 2,
+    "review": [
+      "Faktor 1,15",
+      "Zunahme um 15 %"
+    ],
+    "why": "Der Faktor 1,15 entspricht 115 %. Davon sind 100 % der alte Wert, es kommen also 115 % − 100 % = 15 % dazu. Der Wert nimmt um 15 % zu."
+  },
+  {
+    "text": "Auf einem Sparbuch liegen 2.500 €. Die Bank zahlt 3 % Zinsen pro Jahr. Kreuzen Sie an, wie hoch die Zinsen nach einem Jahr sind.",
+    "opts": [
+      "75 €",
+      "83,33 €",
+      "750 €",
+      "2.575 €"
+    ],
+    "ok": 0,
+    "review": [
+      "2.500 €, 3 % Zinsen pro Jahr",
+      "75 € Zinsen"
+    ],
+    "why": "Die Zinsen sind 3 % vom Kapital: 0,03 · 2.500 = 75 €. Die 2.575 € sind das Guthaben samt Zinsen nach einem Jahr (2.500 + 75), nicht die Zinsen selbst."
+  },
+  {
+    "text": "Ein Pullover kostet 60 €. Beim Kauf gibt es 25 % Rabatt. Kreuzen Sie an, wie viel man für den Pullover bezahlen muss.",
+    "opts": [
+      "15 €",
+      "45 €",
+      "35 €",
+      "75 €"
+    ],
+    "ok": 1,
+    "review": [
+      "60 €, 25 % Rabatt",
+      "45 €"
+    ],
+    "why": "25 % von 60 € sind 0,25 · 60 = 15 €. Man bezahlt 60 − 15 = 45 €, oder gleich mit dem Faktor 60 · 0,75 = 45 €. Die 15 € sind nur der Rabatt."
+  },
+  {
+    "text": "In einer Klasse mit 80 Schülern fahren 20 Schüler mit dem Fahrrad zur Schule. Kreuzen Sie an, wie viel Prozent der Schüler mit dem Fahrrad fahren.",
+    "opts": [
+      "20 %",
+      "25 %",
+      "4 %",
+      "75 %"
+    ],
+    "ok": 1,
+    "review": [
+      "20 von 80 Schülern",
+      "25 %"
+    ],
+    "why": "Der Anteil ist Prozentwert ÷ Grundwert: 20 ÷ 80 = 0,25 = 25 %. Die 20 sind die Anzahl der Radfahrer, nicht der Prozentsatz. Die 75 % sind der Anteil der Schüler, die nicht mit dem Fahrrad fahren."
+  },
+  {
+    "text": "Ein Lastwagen hat 350 kg geladen. Davon sind 8 % Verpackung. Kreuzen Sie an, wie viel kg die Verpackung wiegt.",
+    "opts": [
+      "2,8 kg",
+      "28 kg",
+      "280 kg",
+      "43,75 kg"
+    ],
+    "ok": 1,
+    "review": [
+      "8 % von 350 kg",
+      "28 kg"
+    ],
+    "why": "8 % = 0,08. Prozentwert = Grundwert · Prozentsatz = 350 · 0,08 = 28 kg. Die 280 kg wären 80 % der Ladung."
+  },
+  {
+    "text": "Die Zinsen auf einem Konto steigen um 2,5 %. Wie lautet der passende Änderungsfaktor für diese Zunahme?",
+    "opts": [
+      "1,25",
+      "1,025",
+      "1,0025",
+      "0,975"
+    ],
+    "ok": 1,
+    "review": [
+      "Zunahme um 2,5 %",
+      "Faktor 1,025"
+    ],
+    "why": "100 % + 2,5 % = 102,5 % = 1,025. Vorsicht beim Komma: 2,5 % sind 0,025, nicht 0,25. Der Faktor 1,25 würde einer Zunahme um 25 % entsprechen."
+  },
+  {
+    "text": "20 % einer Wanderstrecke sind 30 km. Kreuzen Sie an, wie lang die gesamte Wanderstrecke ist.",
+    "opts": [
+      "6 km",
+      "50 km",
+      "150 km",
+      "600 km"
+    ],
+    "ok": 2,
+    "review": [
+      "20 % der Strecke = 30 km",
+      "150 km"
+    ],
+    "why": "Die 30 km sind der Prozentwert, gesucht ist der Grundwert: 30 ÷ 0,2 = 150 km. Probe: 20 % von 150 km sind 30 km."
+  },
+  {
+    "text": "Ein Monatsticket kostet 45 €. Der Preis steigt um 10 %. Kreuzen Sie den neuen Preis des Monatstickets an.",
+    "opts": [
+      "4,50 €",
+      "40,50 €",
+      "49,50 €",
+      "55,00 €"
+    ],
+    "ok": 2,
+    "review": [
+      "45 €, Preissteigerung um 10 %",
+      "49,50 €"
+    ],
+    "why": "10 % von 45 € sind 4,50 €. Der neue Preis beträgt 45 + 4,50 = 49,50 €, oder gleich mit dem Faktor 45 · 1,1 = 49,50 €. Die 4,50 € sind nur die Preissteigerung."
+  },
+  {
+    "text": "Der Bruch 5/8 soll in Prozent angegeben werden. Kreuzen Sie den richtigen Prozentsatz an.",
+    "opts": [
+      "85 %",
+      "6,25 %",
+      "62,5 %",
+      "58 %"
+    ],
+    "ok": 2,
+    "review": [
+      "Bruch 5/8",
+      "62,5 %"
+    ],
+    "why": "Man dividiert Zähler durch Nenner: 5 ÷ 8 = 0,625. Mit 100 multipliziert ergibt das 62,5 %. In Promille wären das 625 ‰."
+  },
+  {
+    "text": "Ein Anteil beträgt 3 ‰ (Promille). Kreuzen Sie an, wie dieser Anteil als Dezimalzahl lautet.",
+    "opts": [
+      "0,3",
+      "0,03",
+      "0,003",
+      "0,0003"
+    ],
+    "ok": 2,
+    "review": [
+      "3 ‰",
+      "0,003"
+    ],
+    "why": "Ein Promille ist ein Tausendstel: 1 ‰ = 1/1000 = 0,001. Daher sind 3 ‰ = 3/1000 = 0,003. Das entspricht 0,3 %."
+  },
+  {
+    "text": "Berechnen Sie 145 % von 110 km.",
+    "opts": [
+      "15,95 km",
+      "75,9 km",
+      "159,5 km",
+      "255 km"
+    ],
+    "ok": 2,
+    "review": [
+      "145 % von 110 km",
+      "159,5 km"
+    ],
+    "why": "145 % = 1,45. Prozentwert = Grundwert · Prozentsatz = 110 · 1,45 = 159,5 km. Die 255 km erhält man, wenn man 110 + 145 rechnet. Das ist falsch, weil die 145 ein Prozentsatz ist."
+  },
+  {
+    "text": "Es gilt „G wird auf 250 % erhöht“. Mit welchem Faktor wird der Grundwert G multipliziert?",
+    "opts": [
+      "0,25",
+      "1,25",
+      "2,5",
+      "3,5"
+    ],
+    "ok": 2,
+    "review": [
+      "G wird auf 250 % erhöht",
+      "Faktor 2,5"
+    ],
+    "why": "Auf 250 % bedeutet: Der neue Wert beträgt 250 % von G, also 2,5 · G. Der Faktor 3,5 gehört zu „G wird um 250 % erhöht“."
+  },
+  {
+    "text": "Der Preis eines Fahrrads fällt um ein Achtel. Kreuzen Sie an, welchem Prozentsatz vom Ursprungspreis der neue Preis entspricht.",
+    "opts": [
+      "12,5 %",
+      "125 %",
+      "8 %",
+      "87,5 %"
+    ],
+    "ok": 3,
+    "review": [
+      "Preis fällt um 1/8",
+      "neuer Preis = 87,5 % des alten"
+    ],
+    "why": "Ein Achtel sind 1 ÷ 8 = 0,125 = 12,5 %. Der Preis fällt um diese 12,5 %, es bleiben also 100 % − 12,5 % = 87,5 % übrig."
+  },
+  {
+    "text": "Der Preis eines Smartphones wird auf 130 % erhöht. Kreuzen Sie an, um wie viel Prozent der Preis erhöht wurde.",
+    "opts": [
+      "30 %",
+      "130 %",
+      "1,3 %",
+      "13 %"
+    ],
+    "ok": 0,
+    "review": [
+      "Preis auf 130 %",
+      "Erhöhung um 30 %"
+    ],
+    "why": "Der alte Preis entspricht 100 %. Der neue Preis beträgt 130 %, also ist er um 130 % − 100 % = 30 % gestiegen. „Auf 130 %“ und „um 130 %“ bedeuten nicht dasselbe."
+  },
+  {
+    "text": "Joghurt mit einem Fettgehalt von 2,5 % wird in Bechern zu 250 ml verkauft. Kreuzen Sie an, wie viel Milliliter reines Fett in einem Becher enthalten sind.",
+    "opts": [
+      "0,625 ml",
+      "2,5 ml",
+      "62,5 ml",
+      "6,25 ml"
+    ],
+    "ok": 3,
+    "review": [
+      "2,5 % von 250 ml",
+      "6,25 ml"
+    ],
+    "why": "2,5 % = 0,025. Prozentwert = 250 · 0,025 = 6,25 ml. Vorsicht beim Komma: 62,5 ml wären 25 % von 250 ml."
+  },
+  {
+    "text": "Aus einem undicht gewordenen Tank mit ursprünglich 60 Litern Benzin sind 2,4 Liter ausgeflossen. Kreuzen Sie den Benzinverlust in Prozent an.",
+    "opts": [
+      "2,4 %",
+      "25 %",
+      "0,4 %",
+      "4 %"
+    ],
+    "ok": 3,
+    "review": [
+      "2,4 l von 60 l",
+      "4 %"
+    ],
+    "why": "Der Verlust ist Prozentwert ÷ Grundwert: 2,4 ÷ 60 = 0,04 = 4 %. Die 25 % erhält man, wenn man falsch 60 ÷ 2,4 rechnet."
+  },
+  {
+    "text": "In einer Klasse sind 17 Jungen und 8 Mädchen. Kreuzen Sie an, wie viel Prozent der Schülerinnen und Schüler Mädchen sind.",
+    "opts": [
+      "8 %",
+      "32 %",
+      "47 %",
+      "68 %"
+    ],
+    "ok": 1,
+    "review": [
+      "17 Jungen, 8 Mädchen",
+      "32 % Mädchen"
+    ],
+    "why": "Die Klasse hat 17 + 8 = 25 Kinder. Anteil der Mädchen: 8 ÷ 25 = 0,32 = 32 %. Die 68 % sind der Anteil der Jungen (17 ÷ 25). Die 8 % erhält man, wenn man die Mädchenzahl als Prozentsatz liest."
+  },
+  {
+    "text": "Der Nettopreis einer Jeans beträgt 59 €. Kreuzen Sie den Bruttopreis inklusive 20 % Mehrwertsteuer an.",
+    "opts": [
+      "11,80 €",
+      "47,20 €",
+      "73,75 €",
+      "70,80 €"
+    ],
+    "ok": 3,
+    "review": [
+      "59 € netto, 20 % Mehrwertsteuer",
+      "70,80 €"
+    ],
+    "why": "20 % von 59 € sind 0,2 · 59 = 11,80 €. Der Bruttopreis beträgt 59 + 11,80 = 70,80 €, oder gleich mit dem Faktor 59 · 1,2 = 70,80 €. Die 73,75 € erhält man, wenn man falsch 59 ÷ 0,8 rechnet."
   }
 ];
 
@@ -501,7 +831,7 @@
     "why": "Nach 3 % Rabatt zahlt er 97 % des ursprünglichen Preises. Also gilt: 184,30 ÷ 0,97 = 190 €. Probe: 190 · 0,97 = 184,30 €. Die 189,83 € entstehen, wenn man 3 % auf den reduzierten Preis aufschlägt (184,30 · 1,03). Das ist falsch, weil sich die 3 % auf den ursprünglichen Preis beziehen."
   },
   {
-    "text": "Ein Mantel kostet inklusive Mehrwertsteuer 210 Euro. Kreuzen Sie den Preis des Mantels ohne Mehrwertsteuer (= Nettopreis) an.",
+    "text": "Ein Mantel kostet inklusive 20 % Mehrwertsteuer 210 Euro. Kreuzen Sie den Preis des Mantels ohne Mehrwertsteuer (= Nettopreis) an.",
     "opts": [
       "168 €",
       "175 €",
@@ -513,7 +843,7 @@
       "210 € brutto, 20 % Mehrwertsteuer",
       "175 € netto"
     ],
-    "why": "Der Bruttopreis enthält 20 % Mehrwertsteuer (in Österreich) und entspricht daher 120 % des Nettopreises. Netto = 210 ÷ 1,2 = 175 €. Probe: 175 · 1,2 = 210 €. Die 168 € entstehen, wenn man 20 % von 210 € abzieht (210 · 0,8). Die 20 % beziehen sich aber auf den Nettopreis, nicht auf den Bruttopreis."
+    "why": "Der Bruttopreis enthält 20 % Mehrwertsteuer und entspricht daher 120 % des Nettopreises. Netto = 210 ÷ 1,2 = 175 €. Probe: 175 · 1,2 = 210 €. Die 168 € entstehen, wenn man 20 % von 210 € abzieht (210 · 0,8). Die 20 % beziehen sich aber auf den Nettopreis, nicht auf den Bruttopreis."
   },
   {
     "text": "Der Preis eines Smartphones wird zunächst um 7 % und anschließend um 3 % reduziert. Kreuzen Sie an, um wie viel Prozent der Preis insgesamt reduziert wurde.",
@@ -589,6 +919,351 @@
       "Faktor 0,05"
     ],
     "why": "Sinkt die Zahl um 95 %, bleiben nur 100 % − 95 % = 5 % übrig, das ist der Faktor 0,05. Der Faktor 0,95 würde eine Abnahme um nur 5 % beschreiben."
+  },
+  {
+    "text": "Nach einer Preissenkung um 20 % kostet eine Jacke 64 €. Kreuzen Sie den ursprünglichen Preis der Jacke an.",
+    "opts": [
+      "51,20 €",
+      "76,80 €",
+      "80,00 €",
+      "84,00 €"
+    ],
+    "ok": 2,
+    "review": [
+      "−20 % → 64 €",
+      "ursprünglich 80 €"
+    ],
+    "why": "Nach einer Senkung um 20 % bezahlt man noch 80 % des ursprünglichen Preises. Also gilt: 64 ÷ 0,8 = 80 €. Probe: 80 · 0,8 = 64 €. Die 76,80 € erhält man, wenn man 20 % auf den reduzierten Preis aufschlägt (64 · 1,2). Das ist falsch, weil sich die 20 % auf den ursprünglichen Preis beziehen."
+  },
+  {
+    "text": "Der Preis eines Tablets wird zunächst um 20 % erhöht und anschließend um 20 % reduziert. Kreuzen Sie an, um wie viel Prozent der Preis insgesamt reduziert wurde.",
+    "opts": [
+      "0 %",
+      "4 %",
+      "20 %",
+      "40 %"
+    ],
+    "ok": 1,
+    "review": [
+      "+20 %, dann −20 %",
+      "insgesamt −4 %"
+    ],
+    "why": "Die Änderungsfaktoren werden multipliziert: 1,2 · 0,8 = 0,96. Der Endpreis beträgt 96 % des Anfangspreises, wurde also um 100 % − 96 % = 4 % reduziert. Die Änderungen heben sich nicht auf, weil sich die 20 % bei der Reduktion auf den bereits erhöhten Preis beziehen."
+  },
+  {
+    "text": "Eine Stadt hat 25.000 Einwohner. Im ersten Jahr wächst die Einwohnerzahl um 4 %, im zweiten Jahr um 5 %. Kreuzen Sie die Einwohnerzahl nach zwei Jahren an.",
+    "opts": [
+      "26.250",
+      "27.250",
+      "27.300",
+      "27.500"
+    ],
+    "ok": 2,
+    "review": [
+      "25.000 Einwohner, +4 %, dann +5 %",
+      "27.300 Einwohner"
+    ],
+    "why": "Die Änderungsfaktoren werden multipliziert: 25.000 · 1,04 · 1,05 = 25.000 · 1,092 = 27.300. Man darf die Prozentsätze nicht zu 9 % addieren, denn damit erhält man 25.000 · 1,09 = 27.250."
+  },
+  {
+    "text": "Eine Rechnung beträgt inklusive 20 % Mehrwertsteuer 1.560 €. Kreuzen Sie an, wie hoch die enthaltene Mehrwertsteuer ist.",
+    "opts": [
+      "156 €",
+      "260 €",
+      "312 €",
+      "1.300 €"
+    ],
+    "ok": 1,
+    "review": [
+      "1.560 € brutto, 20 % Mehrwertsteuer",
+      "260 € Mehrwertsteuer"
+    ],
+    "why": "Der Bruttopreis entspricht 120 % des Nettopreises: Netto = 1.560 ÷ 1,2 = 1.300 €. Die Mehrwertsteuer ist die Differenz 1.560 − 1.300 = 260 €. Die 312 € wären 20 % vom Bruttopreis; das ist falsch, weil sich die 20 % auf den Nettopreis beziehen."
+  },
+  {
+    "text": "Der Preis einer Kamera steigt zuerst von 80 € auf 92 € und dann auf 110,40 €. Kreuzen Sie an, um wie viel Prozent der Preis insgesamt gestiegen ist.",
+    "opts": [
+      "30,4 %",
+      "32 %",
+      "35 %",
+      "38 %"
+    ],
+    "ok": 3,
+    "review": [
+      "80 € → 92 € → 110,40 €",
+      "insgesamt +38 %"
+    ],
+    "why": "Insgesamt stieg der Preis um 110,40 − 80 = 30,40 €. Bezogen auf den Anfangspreis: 30,40 ÷ 80 = 0,38 = 38 %. Mit Faktoren: 92 ÷ 80 = 1,15 und 110,40 ÷ 92 = 1,2, also 1,15 · 1,2 = 1,38. Die Prozentsätze 15 % und 20 % darf man nicht addieren (35 %)."
+  },
+  {
+    "text": "Die Arbeitslosenquote steigt von 5 % auf 6 %. Kreuzen Sie an, um wie viel Prozent die Quote (also der Wert 5 %) gestiegen ist.",
+    "opts": [
+      "1 %",
+      "6 %",
+      "20 %",
+      "16,7 %"
+    ],
+    "ok": 2,
+    "review": [
+      "Quote 5 % → 6 %",
+      "Anstieg um 20 %"
+    ],
+    "why": "Die Quote steigt um 1 Prozentpunkt. Gefragt ist aber die prozentuelle Zunahme bezogen auf den alten Wert 5 %: 1 ÷ 5 = 0,2 = 20 %. Die 16,7 % erhält man, wenn man fälschlich auf den neuen Wert 6 % bezieht (1 ÷ 6)."
+  },
+  {
+    "text": "Frau Berger legt 2.000 € für 2 Jahre mit 2,5 % Zinsen pro Jahr an. Die Zinsen des ersten Jahres werden im zweiten Jahr mitverzinst. Kreuzen Sie das Guthaben nach 2 Jahren an.",
+    "opts": [
+      "2.050,00 €",
+      "2.100,00 €",
+      "2.101,25 €",
+      "2.250,00 €"
+    ],
+    "ok": 2,
+    "review": [
+      "2.000 €, 2 Jahre, 2,5 % p. a. mit Zinseszins",
+      "2.101,25 €"
+    ],
+    "why": "Pro Jahr wird mit dem Faktor 1,025 multipliziert. Nach 2 Jahren: 2.000 · 1,025 · 1,025 = 2.000 · 1,050625 = 2.101,25 €. Die 2.100 € erhält man, wenn man die Zinsen des ersten Jahres nicht mitverzinst (2 · 2,5 % = 5 %). Die 2.050 € sind das Guthaben nach nur einem Jahr."
+  },
+  {
+    "text": "Eine Mischung aus 5 Litern enthält 40 % Orangensaft. Man gibt 3 Liter Wasser dazu. Kreuzen Sie an, wie viel Prozent der neuen Mischung Orangensaft sind.",
+    "opts": [
+      "25 %",
+      "37,5 %",
+      "15 %",
+      "40 %"
+    ],
+    "ok": 0,
+    "review": [
+      "5 l mit 40 % Saft + 3 l Wasser",
+      "25 % Orangensaft"
+    ],
+    "why": "In den 5 Litern sind 0,4 · 5 = 2 Liter Orangensaft. Die neue Mischung hat 5 + 3 = 8 Liter, der Saft bleibt bei 2 Litern. Anteil: 2 ÷ 8 = 0,25 = 25 %. Die 37,5 % wären der Wasseranteil (3 ÷ 8)."
+  },
+  {
+    "text": "Nach einer Preiserhöhung um 15 % kostet eine Eintrittskarte 69 €. Kreuzen Sie den Preis vor der Erhöhung an.",
+    "opts": [
+      "54,00 €",
+      "58,65 €",
+      "60,00 €",
+      "79,35 €"
+    ],
+    "ok": 2,
+    "review": [
+      "+15 % → 69 €",
+      "vorher 60 €"
+    ],
+    "why": "Nach einer Erhöhung um 15 % beträgt der Preis 115 % des alten Preises. Also gilt: 69 ÷ 1,15 = 60 €. Probe: 60 · 1,15 = 69 €. Die 58,65 € erhält man, wenn man 15 % vom neuen Preis abzieht (69 · 0,85). Das ist falsch, weil sich die 15 % auf den alten Preis beziehen."
+  },
+  {
+    "text": "Ein Auto kostet neu 30.000 €. Im ersten Jahr verliert es 15 % an Wert, im zweiten Jahr weitere 10 % (vom Wert nach dem ersten Jahr). Kreuzen Sie den Wert des Autos nach 2 Jahren an.",
+    "opts": [
+      "21.500 €",
+      "22.500 €",
+      "22.950 €",
+      "24.000 €"
+    ],
+    "ok": 2,
+    "review": [
+      "30.000 €, −15 %, dann −10 %",
+      "22.950 €"
+    ],
+    "why": "Die Änderungsfaktoren werden multipliziert: 30.000 · 0,85 · 0,9 = 30.000 · 0,765 = 22.950 €. Man darf die Prozentsätze nicht zu 25 % addieren, denn damit erhält man 30.000 · 0,75 = 22.500 €."
+  },
+  {
+    "text": "Ein Preis wird dreimal hintereinander um jeweils 10 % erhöht. Kreuzen Sie an, um wie viel Prozent der Preis insgesamt gestiegen ist.",
+    "opts": [
+      "30 %",
+      "31 %",
+      "33,1 %",
+      "3,31 %"
+    ],
+    "ok": 2,
+    "review": [
+      "3 · (+10 %) hintereinander",
+      "insgesamt +33,1 %"
+    ],
+    "why": "Die Änderungsfaktoren werden multipliziert: 1,1 · 1,1 · 1,1 = 1,331. Der Endpreis beträgt 133,1 % des Anfangspreises, wurde also um 33,1 % erhöht. Die Prozentsätze darf man nicht addieren (das wären 30 %), weil sich jede Erhöhung auf den bereits erhöhten Preis bezieht."
+  },
+  {
+    "text": "Ein Verein hat 250 Mitglieder. 40 % der Mitglieder sind weiblich. 30 % der weiblichen Mitglieder sind jünger als 18 Jahre. Kreuzen Sie an, wie viele weibliche Mitglieder jünger als 18 Jahre sind.",
+    "opts": [
+      "30",
+      "70",
+      "75",
+      "100"
+    ],
+    "ok": 0,
+    "review": [
+      "250 Mitglieder, 40 % weiblich, davon 30 % unter 18",
+      "30 Mitglieder"
+    ],
+    "why": "Weibliche Mitglieder: 0,4 · 250 = 100. Davon sind 30 % jünger als 18 Jahre, also 0,3 · 100 = 30. Die 75 erhält man, wenn man 30 % von allen 250 Mitgliedern nimmt. Die 100 sind alle weiblichen Mitglieder."
+  },
+  {
+    "text": "Ein Laptop kostet netto 800 €. Zuerst wird ein Rabatt von 10 % auf den Nettopreis abgezogen, danach kommen 20 % Mehrwertsteuer dazu. Kreuzen Sie den Endpreis an.",
+    "opts": [
+      "720 €",
+      "864 €",
+      "880 €",
+      "960 €"
+    ],
+    "ok": 1,
+    "review": [
+      "800 € netto, −10 %, dann +20 % Mehrwertsteuer",
+      "864 €"
+    ],
+    "why": "Die Änderungsfaktoren werden multipliziert: 800 · 0,9 · 1,2 = 800 · 1,08 = 864 €. Die 880 € erhält man, wenn man die Prozentsätze zu +10 % verrechnet (800 · 1,1). Die 720 € sind der Preis nach dem Rabatt, aber noch ohne Mehrwertsteuer."
+  },
+  {
+    "text": "„G wird um 0,5 % verringert.“ Mit welchem Faktor wird der Grundwert G dabei multipliziert?",
+    "opts": [
+      "0,95",
+      "0,05",
+      "0,995",
+      "1,005"
+    ],
+    "ok": 2,
+    "review": [
+      "G wird um 0,5 % verringert",
+      "Faktor 0,995"
+    ],
+    "why": "0,5 % sind 0,005. Es bleiben 1 − 0,005 = 0,995 übrig. Der Faktor 0,95 würde einer Verringerung um 5 % entsprechen, 1,005 einer Erhöhung um 0,5 %."
+  },
+  {
+    "text": "Der Galerist Körberl hat vor einigen Jahren eine Skulptur um 420 € erworben. Der Wert des Werks ist um 350 % gestiegen. Kreuzen Sie an, wie viel Euro die Skulptur jetzt wert ist.",
+    "opts": [
+      "1.470 €",
+      "1.890 €",
+      "2.100 €",
+      "4.200 €"
+    ],
+    "ok": 1,
+    "review": [
+      "420 €, Wertzuwachs um 350 %",
+      "1.890 €"
+    ],
+    "why": "Eine Zunahme um 350 % heißt: 100 % + 350 % = 450 % = Faktor 4,5. Neuer Wert: 420 · 4,5 = 1.890 €. Die 1.470 € sind nur der Wertzuwachs (3,5 · 420)."
+  },
+  {
+    "text": "Die Semmeln beim Bäcker A kosten 1,2-mal so viel wie beim Bäcker B. Beim Bäcker A kostet eine Semmel 0,54 €. Kreuzen Sie an, wie viel eine Semmel beim Bäcker B kostet.",
+    "opts": [
+      "0,432 €",
+      "0,45 €",
+      "0,648 €",
+      "0,42 €"
+    ],
+    "ok": 1,
+    "review": [
+      "A = 1,2 · B, A kostet 0,54 €",
+      "0,45 €"
+    ],
+    "why": "Es gilt A = 1,2 · B, also B = 0,54 ÷ 1,2 = 0,45 €. Probe: 0,45 · 1,2 = 0,54 €. Die 0,432 € erhält man, wenn man fälschlich 0,54 · 0,8 rechnet. Die 0,648 € erhält man, wenn man 0,54 · 1,2 rechnet."
+  },
+  {
+    "text": "In einem Betrieb sind 5 % der täglichen Produktion Ausschuss. Das entspricht 800 Stück. Kreuzen Sie an, wie viele Stück im Juli (31 Tage) produziert werden, wenn täglich gearbeitet wird.",
+    "opts": [
+      "16.000",
+      "24.800",
+      "480.000",
+      "496.000"
+    ],
+    "ok": 3,
+    "review": [
+      "800 Stück = 5 % pro Tag, 31 Tage",
+      "496.000 Stück"
+    ],
+    "why": "Die 800 Stück sind 5 % der Tagesproduktion: 800 ÷ 0,05 = 16.000 Stück pro Tag. Im Juli hat man 31 Tage: 16.000 · 31 = 496.000. Die 480.000 erhält man mit 30 Tagen."
+  },
+  {
+    "text": "Eine Reklame verspricht: „Heute ersparen Sie sich 20 % Mehrwertsteuer.“ Ein Gerät kostet normalerweise 240 € inklusive 20 % Mehrwertsteuer. Kreuzen Sie an, wie viel Euro man spart, wenn die Mehrwertsteuer wegfällt.",
+    "opts": [
+      "20 €",
+      "40 €",
+      "48 €",
+      "200 €"
+    ],
+    "ok": 1,
+    "review": [
+      "240 € brutto, Mehrwertsteuer entfällt",
+      "40 € Ersparnis"
+    ],
+    "why": "Der Bruttopreis ist 120 % des Nettopreises: 240 ÷ 1,2 = 200 €. Die Ersparnis ist die Mehrwertsteuer: 240 − 200 = 40 €, das sind nur 40 ÷ 240 = 16,67 % des Verkaufspreises. Die 48 € wären 20 % von 240 €; das ist falsch, weil sich die 20 % auf den Nettopreis beziehen."
+  },
+  {
+    "text": "Kuhmilch enthält 3,6 % Fett. Kreuzen Sie an, in wie viel Kilogramm Milch 4,5 kg Fett enthalten sind.",
+    "opts": [
+      "0,162 kg",
+      "12,5 kg",
+      "125 kg",
+      "162 kg"
+    ],
+    "ok": 2,
+    "review": [
+      "3,6 % Fett, 4,5 kg Fett",
+      "125 kg Milch"
+    ],
+    "why": "Die 4,5 kg sind der Prozentwert, gesucht ist der Grundwert: 4,5 ÷ 0,036 = 125 kg. Probe: 3,6 % von 125 kg sind 4,5 kg. Die 162 kg erhält man, wenn man 4,5 · 36 rechnet."
+  },
+  {
+    "text": "Bei einer Vogelrasse schlüpfen aus ca. 75 % der bebrüteten Eier gesunde Küken. Von diesen Küken sterben ca. 15 %, bevor sie ausgewachsen sind. Kreuzen Sie an, wie viel Prozent der bebrüteten Eier sich zu ausgewachsenen Vögeln entwickeln.",
+    "opts": [
+      "11,25 %",
+      "60 %",
+      "63,75 %",
+      "90 %"
+    ],
+    "ok": 2,
+    "review": [
+      "75 % schlüpfen, davon 15 % sterben",
+      "63,75 %"
+    ],
+    "why": "Von den 75 % bleiben 85 % am Leben: 0,75 · 0,85 = 0,6375 = 63,75 %. Die 60 % erhält man, wenn man 75 % − 15 % rechnet. Die 11,25 % sind der Anteil der Eier, aus denen Küken schlüpfen, die später sterben (0,75 · 0,15)."
+  },
+  {
+    "text": "Messing ist eine Legierung aus 70 % Kupfer und 30 % Zink. Ein Messingstück enthält 55,5 g Zink. Kreuzen Sie an, wie schwer das Messingstück insgesamt ist.",
+    "opts": [
+      "16,65 g",
+      "79,3 g",
+      "129,5 g",
+      "185 g"
+    ],
+    "ok": 3,
+    "review": [
+      "30 % Zink = 55,5 g",
+      "185 g"
+    ],
+    "why": "Die 55,5 g sind 30 % des Messingstücks: 55,5 ÷ 0,3 = 185 g. Probe: 70 % von 185 g sind 129,5 g Kupfer, und 129,5 + 55,5 = 185. Die 129,5 g sind nur das Kupfer."
+  },
+  {
+    "text": "Der Materialverbrauch bei der Herstellung einer Maschine wurde um 12 % gesenkt. Gleichzeitig stiegen die Kosten je Kilogramm Material um 12 %. Kreuzen Sie an, um wie viel Prozent sich die Materialkosten insgesamt verringert haben.",
+    "opts": [
+      "0 %",
+      "0,44 %",
+      "1,44 %",
+      "12 %"
+    ],
+    "ok": 2,
+    "review": [
+      "Verbrauch −12 %, Preis je kg +12 %",
+      "Kosten −1,44 %"
+    ],
+    "why": "Die Kosten sind Verbrauch mal Preis, die Faktoren werden also multipliziert: 0,88 · 1,12 = 0,9856. Die Kosten betragen 98,56 % des alten Werts, sind also um 100 % − 98,56 % = 1,44 % gesunken. Die Änderungen heben sich nicht auf, weil sich die 12 % auf unterschiedliche Grundwerte beziehen."
+  },
+  {
+    "text": "Ein Radiogerät kostet in der Fabrik 220 €. Der Großhändler verkauft es dem Einzelhändler um 286 €, im Laden kostet es 400,40 €. Kreuzen Sie an, wie viel Prozent des Fabrikpreises der Endverbraucher ohne Rabatt zahlen muss.",
+    "opts": [
+      "82 %",
+      "130 %",
+      "140 %",
+      "182 %"
+    ],
+    "ok": 3,
+    "review": [
+      "Fabrik 220 €, Laden 400,40 €",
+      "182 % des Fabrikpreises"
+    ],
+    "why": "Bezogen auf den Fabrikpreis: 400,40 ÷ 220 = 1,82 = 182 %. Die 130 % sind der Preis des Großhändlers im Vergleich zur Fabrik (286 ÷ 220). Die 140 % sind der Ladenpreis im Vergleich zum Preis des Großhändlers (400,40 ÷ 286). Man darf die beiden Aufschläge von 30 % und 40 % nicht addieren, sondern muss die Faktoren 1,3 · 1,4 = 1,82 multiplizieren."
   }
 ];
   /*DATA-END*/
